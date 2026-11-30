@@ -361,3 +361,59 @@ export function aggregate(result: DripResult, bucket: Bucket): BucketRow[] {
   }
   return out;
 }
+
+/** One historical distribution, as published on the fund manager's website. */
+export interface DistributionRecord {
+  /** Ex-dividend date, ISO yyyy-mm-dd. */
+  exDate: string;
+  /** Pay date, ISO yyyy-mm-dd (optional). */
+  payDate?: string;
+  /** Dollars per share. */
+  amount: number;
+}
+
+/**
+ * Default starting dividend for a forecast: the average of the most recent
+ * `count` distributions (default 4). Returns null if there is no history.
+ */
+export function startingDividendFromHistory(history: DistributionRecord[], count = 4): number | null {
+  const recent = [...history]
+    .filter((h) => h.amount > 0)
+    .sort((a, b) => (a.exDate < b.exDate ? 1 : -1))
+    .slice(0, count);
+  if (!recent.length) return null;
+  return recent.reduce((s, h) => s + h.amount, 0) / recent.length;
+}
+
+/**
+ * Build engine input from a fund's history with the site's default forecast
+ * assumptions: payout = average of the last 4 dividends (fixed $ per share),
+ * NAV factor per period chosen by the user (1 = no erosion).
+ */
+export function forecastInputFromHistory(args: {
+  history: DistributionRecord[];
+  price: number;
+  frequency: PayFrequency;
+  initialInvestment: number;
+  years: number;
+  navFactorPerPeriod?: number;
+  annualContribution?: number;
+  dividendTaxRate?: number;
+  startDate?: string;
+  lookback?: number;
+}): DripInput {
+  const dividend = startingDividendFromHistory(args.history, args.lookback ?? 4);
+  if (dividend === null) throw new RangeError('no distribution history');
+  return {
+    initialInvestment: args.initialInvestment,
+    startPrice: args.price,
+    frequency: args.frequency,
+    years: args.years,
+    payoutMode: 'fixedAmount',
+    payoutPerShare: dividend,
+    navFactorPerPeriod: args.navFactorPerPeriod ?? 1,
+    annualContribution: args.annualContribution,
+    dividendTaxRate: args.dividendTaxRate,
+    startDate: args.startDate,
+  };
+}

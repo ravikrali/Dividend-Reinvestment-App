@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { aggregate, navFactorFromAnnual, simulate } from '../src/index';
+import {
+  aggregate,
+  forecastInputFromHistory,
+  navFactorFromAnnual,
+  simulate,
+  startingDividendFromHistory,
+} from '../src/index';
 
 const base = {
   initialInvestment: 10_000,
@@ -111,5 +117,37 @@ describe('aggregate', () => {
 describe('navFactorFromAnnual', () => {
   it('round-trips', () => {
     expect(navFactorFromAnnual(-0.2, 'weekly') ** 52).toBeCloseTo(0.8, 10);
+  });
+});
+
+
+describe('history-based forecast defaults', () => {
+  const history = [
+    { exDate: '2026-11-24', amount: 0.3 },
+    { exDate: '2026-11-17', amount: 0.25 },
+    { exDate: '2026-11-03', amount: 0.15 },
+    { exDate: '2026-11-10', amount: 0.2 },
+    { exDate: '2026-10-27', amount: 9 }, // older than the last 4, ignored
+  ];
+
+  it('averages the 4 most recent distributions', () => {
+    expect(startingDividendFromHistory(history)).toBeCloseTo(0.225, 10);
+    expect(startingDividendFromHistory([])).toBeNull();
+  });
+
+  it('builds fixed-payout input with the user NAV factor', () => {
+    const input = forecastInputFromHistory({
+      history,
+      price: 20,
+      frequency: 'weekly',
+      initialInvestment: 10_000,
+      years: 1,
+      navFactorPerPeriod: 0.995,
+      startDate: '2027-01-01',
+    });
+    expect(input.payoutPerShare).toBeCloseTo(0.225, 10);
+    const r = simulate(input);
+    expect(r.summary.noDrip.cashCollected).toBeCloseTo(500 * 0.225 * 52, 4);
+    expect(r.rows.at(-1)!.price).toBeCloseTo(20 * 0.995 ** 52, 4);
   });
 });
