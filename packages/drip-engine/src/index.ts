@@ -387,7 +387,8 @@ export function startingDividendFromHistory(history: DistributionRecord[], count
 
 /**
  * Build engine input from a fund's history with the site's default forecast
- * assumptions: payout = average of the last 4 dividends (fixed $ per share),
+ * assumptions: first payout = average of the last 4 dividends, then a constant
+ * yield on the (eroding) price,
  * NAV factor per period chosen by the user (1 = no erosion).
  */
 export function forecastInputFromHistory(args: {
@@ -409,8 +410,11 @@ export function forecastInputFromHistory(args: {
     startPrice: args.price,
     frequency: args.frequency,
     years: args.years,
-    payoutMode: 'fixedAmount',
-    payoutPerShare: dividend,
+    // As in the workbook: the starting dividend sets a yield on price, and later
+    // payouts move with the price (a fixed $ payout on an eroding price would
+    // eventually pay more than the share is worth).
+    payoutMode: 'percentOfPrice',
+    annualYield: (dividend * PERIODS_PER_YEAR[args.frequency]) / args.price,
     navFactorPerPeriod: args.navFactorPerPeriod ?? 1,
     annualContribution: args.annualContribution,
     dividendTaxRate: args.dividendTaxRate,

@@ -135,7 +135,7 @@ describe('history-based forecast defaults', () => {
     expect(startingDividendFromHistory([])).toBeNull();
   });
 
-  it('builds fixed-payout input with the user NAV factor', () => {
+  it('builds yield-on-price input with the user NAV factor', () => {
     const input = forecastInputFromHistory({
       history,
       price: 20,
@@ -145,9 +145,10 @@ describe('history-based forecast defaults', () => {
       navFactorPerPeriod: 0.995,
       startDate: '2027-01-01',
     });
-    expect(input.payoutPerShare).toBeCloseTo(0.225, 10);
+    expect(input.annualYield).toBeCloseTo((0.225 * 52) / 20, 10);
     const r = simulate(input);
-    expect(r.summary.noDrip.cashCollected).toBeCloseTo(500 * 0.225 * 52, 4);
+    // first payout is the 4-payout average, adjusted for one period of NAV change
+    expect(r.rows[1].payoutPerShare).toBeCloseTo(0.225 * 0.995, 6);
     expect(r.rows.at(-1)!.price).toBeCloseTo(20 * 0.995 ** 52, 4);
   });
 });
