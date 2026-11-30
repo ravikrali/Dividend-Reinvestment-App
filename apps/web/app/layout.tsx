@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
-import { GeistSans } from 'geist/font/sans';
-import { GeistMono } from 'geist/font/mono';
+import '@fontsource-variable/instrument-sans';
+import '@fontsource-variable/newsreader/opsz.css';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import './globals.css';
 
@@ -16,36 +16,40 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#07090d' },
-    { media: '(prefers-color-scheme: light)', color: '#f7f8fa' },
+    { media: '(prefers-color-scheme: light)', color: '#fbfbfa' },
+    { media: '(prefers-color-scheme: dark)', color: '#0f1114' },
   ],
 };
 
-// Dark by default; a saved choice wins. Runs before paint to avoid a flash.
-const themeScript = `try{var t=localStorage.getItem('divd-theme');document.documentElement.dataset.theme=t==='light'?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}`;
+// Light by default; a saved choice wins. Runs before paint to avoid a flash.
+const themeScript = `try{var t=localStorage.getItem('divd-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+    <html lang="en" data-theme="light" suppressHydrationWarning>
       <body className="min-h-dvh">
         <Script id="theme" strategy="beforeInteractive">{themeScript}</Script>
-        <header className="sticky top-0 z-30 border-b border-border/60 bg-bg/80 backdrop-blur">
-          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-            <a href="/" className="flex items-center gap-2 font-semibold tracking-tight">
-              <span className="grid h-7 w-7 place-items-center rounded-lg bg-accent text-sm font-bold text-bg">D</span>
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">
+          Skip to content
+        </a>
+        <header className="sticky top-0 z-30 border-b border-border bg-bg/95 backdrop-blur-sm">
+          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+            <a href="/" className="font-display text-[1.375rem] leading-none" aria-label="DivD home">
               DivD
             </a>
-            <nav className="flex items-center gap-1 text-sm text-muted">
-              <a href="/#calculator" className="rounded-md px-3 py-1.5 hover:text-text">Calculator</a>
-              <a href="/etf" className="rounded-md px-3 py-1.5 hover:text-text">ETFs</a>
+            <nav aria-label="Main" className="flex items-center gap-1 text-sm">
+              <a href="/#calculator" className="rounded-md px-3 py-2 text-muted transition-colors hover:text-text">Calculator</a>
+              <a href="/etf" className="rounded-md px-3 py-2 text-muted transition-colors hover:text-text">Funds</a>
               <ThemeToggle />
             </nav>
           </div>
         </header>
-        <main>{children}</main>
-        <footer className="mx-auto max-w-6xl px-4 py-10 text-xs leading-relaxed text-muted">
-          Projections are estimates based on the assumptions you choose. Past performance does not predict future
-          results. DivD is not investment, tax or legal advice.
+        <main id="main">{children}</main>
+        <footer className="mx-auto mt-20 max-w-6xl border-t border-border px-4 py-10 sm:px-6">
+          <p className="max-w-prose text-sm text-muted">
+            Projections are estimates based on the assumptions you choose. Past performance does not predict future
+            results. DivD is not investment, tax or legal advice.
+          </p>
         </footer>
       </body>
     </html>

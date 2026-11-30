@@ -28,21 +28,21 @@ export default async function EtfPage({ params }: { params: Promise<{ ticker: st
   ];
   return (
     <>
-      <section className="mx-auto max-w-6xl px-4 pt-10">
-        <p className="text-xs text-muted">{f.issuer}</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight">
-          {f.ticker} <span className="text-muted">· {f.name}</span>
+      <section className="mx-auto max-w-6xl px-4 pt-14 pb-12 sm:px-6">
+        <p className="text-sm text-muted">{f.issuer}</p>
+        <h1 className="mt-2 text-[2.25rem] leading-tight">
+          {f.ticker} <span className="text-muted">{f.name}</span>
         </h1>
-        <p className="mt-3 max-w-3xl text-sm text-muted">{f.strategy}</p>
-        <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <p className="mt-4 max-w-[65ch] text-muted">{f.strategy}</p>
+        <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-5 border-y border-border py-6 sm:grid-cols-4">
           {facts.map(([k, v]) => (
-            <div key={k} className="rounded-xl border border-border bg-surface p-3">
-              <dt className="text-xs text-muted">{k}</dt>
-              <dd className="mt-1 font-semibold tabular">{v}</dd>
+            <div key={k}>
+              <dt className="text-sm text-muted">{k}</dt>
+              <dd className="mt-1 text-lg font-medium tabular">{v}</dd>
             </div>
           ))}
         </dl>
-        <p className="mt-2 text-xs text-muted">Data as of {PRICES_AS_OF}. {f.yieldBasis}.</p>
+        <p className="mt-3 text-sm text-muted">Data as of {PRICES_AS_OF}. {f.yieldBasis}.</p>
       </section>
       <Calculator initialTicker={f.ticker} />
     </>
