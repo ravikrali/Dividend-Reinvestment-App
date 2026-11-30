@@ -65,6 +65,11 @@ for (const f of seed.funds) {
     try {
       const daily = await fn();
       if (daily.length < 5) throw new Error(`${name}: only ${daily.length} rows`);
+      // Nasdaq closes are not split-adjusted; refuse a series with an unexplained jump.
+      for (let i = 1; i < daily.length; i++) {
+        const r = daily[i][1] / daily[i - 1][1];
+        if (r > 2.5 || r < 0.4) throw new Error(`${name}: ${daily[i - 1][0]}->${daily[i][0]} jumps x${r.toFixed(2)}, likely a split`);
+      }
       series[t] = weekly(daily);
       sources[t] = name;
       break;

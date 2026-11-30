@@ -20,6 +20,8 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/fetch-prices.mjs
+      - name: Print JSON (one line) for review
+        run: echo "PRICES_JSON $(cat data/prices.json)"
       - uses: actions/upload-artifact@v4
         with:
           name: prices
