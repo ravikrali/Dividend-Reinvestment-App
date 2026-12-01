@@ -13,8 +13,7 @@
   },
   "dependencies": {
     "@divd/drip-engine": "*",
-    "@fontsource-variable/instrument-sans": "^5.3.0",
-    "@fontsource-variable/newsreader": "^5.3.0",
+    "@fontsource-variable/manrope": "^5.3.0",
     "@opennextjs/cloudflare": "1.20.19",
     "framer-motion": "^12.23.0",
     "next": "16.4.6",

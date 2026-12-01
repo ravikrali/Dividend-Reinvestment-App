@@ -4,15 +4,19 @@ import { FUNDS, PRICES_AS_OF } from '@/lib/funds';
 export default function Home() {
   return (
     <>
-      <section className="mx-auto max-w-6xl px-4 pt-14 pb-12 sm:px-6 sm:pt-20">
-        <h1 className="max-w-[20ch] text-[2.5rem] leading-[1.08] sm:text-[3.25rem]">
-          Let your dividends buy more dividends.
+      <section className="mx-auto max-w-6xl px-4 pt-12 pb-12 sm:px-6 sm:pt-20 sm:pb-16">
+        <h1 className="max-w-[18ch] text-[2.5rem] leading-[1.06] sm:text-[3.5rem]">
+          Watch every <span className="box whitespace-nowrap">weekly payout</span> buy more shares.
         </h1>
-        <p className="mt-5 max-w-[60ch] text-lg text-muted">
-          A calculator for the {FUNDS.length} high-yield funds that pay weekly or more often. See what reinvesting adds,
-          what NAV erosion takes away, and what you would actually earn.
+        <p className="mt-6 max-w-[58ch] text-lg text-muted">
+          A DRIP calculator for the {FUNDS.length} high-yield funds that pay weekly or more often. See what reinvesting
+          adds, what NAV erosion takes away, and what you would actually earn.
         </p>
-        <p className="mt-4 text-sm text-muted">Fund data as of {PRICES_AS_OF}.</p>
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          <a href="#calculator" className="btn btn-primary">Calculate my income</a>
+          <a href="/etf" className="btn btn-secondary">Compare funds</a>
+        </div>
+        <p className="mt-6 text-sm text-muted">Fund data as of {PRICES_AS_OF}. Not investment advice.</p>
       </section>
       <Calculator />
     </>

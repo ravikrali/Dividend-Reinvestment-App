@@ -14,3 +14,8 @@ export function pastSeries(ticker: string, years: number): Series {
   const from = end.toISOString().slice(0, 10);
   return s.filter(([d]) => d >= from);
 }
+
+/** Full weekly close history for a ticker, oldest first. */
+export function fullSeries(ticker: string): Series {
+  return SERIES[ticker] ?? [];
+}

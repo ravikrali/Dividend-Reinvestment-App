@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'Admin', robots: { index: false } };
 export default function Admin() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-16">
-      <h1 className="text-2xl font-semibold tracking-tight">DivD Admin</h1>
+      <h1 className="text-2xl">DivD Admin</h1>
       <p className="mt-2 text-sm text-muted">Sign-in and the metrics dashboard are coming in a later milestone.</p>
     </section>
   );
