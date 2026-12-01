@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "divd",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  // Uncomment once the zone is on this Cloudflare account.
+  // "routes": [
+  //   { "pattern": "divd.app", "custom_domain": true },
+  //   { "pattern": "www.divd.app", "custom_domain": true },
+  //   { "pattern": "admin.divd.app", "custom_domain": true }
+  // ],
+  // Fill in ids after: wrangler d1 create divd / wrangler kv namespace create CACHE / wrangler r2 bucket create divd-media
+  "d1_databases": [{ "binding": "DB", "database_name": "divd", "database_id": "REPLACE_ME", "migrations_dir": "migrations" }],
+  "kv_namespaces": [{ "binding": "CACHE", "id": "REPLACE_ME" }],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "divd-media" }]
+}

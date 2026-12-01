@@ -1,0 +1,28 @@
+name: Fetch EOD prices
+
+# Read-only: pulls free end-of-day prices and uploads data/prices.json as a
+# build artifact. Nothing is committed. Production refresh will run as a
+# Cloudflare cron Worker writing to D1.
+on:
+  workflow_dispatch:
+  push:
+    paths: [scripts/fetch-prices.mjs, .github/workflows/fetch-prices.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/fetch-prices.mjs
+      - name: Print JSON (one line) for review
+        run: echo "PRICES_JSON $(cat data/prices.json)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prices
+          path: data/prices.json
