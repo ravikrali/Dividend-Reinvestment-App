@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
-import '@fontsource-variable/instrument-sans';
-import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/manrope';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import './globals.css';
 
@@ -16,8 +15,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fbfbfa' },
-    { media: '(prefers-color-scheme: dark)', color: '#0f1114' },
+    { media: '(prefers-color-scheme: light)', color: '#edf5f2' },
+    { media: '(prefers-color-scheme: dark)', color: '#0d1719' },
   ],
 };
 
@@ -32,24 +31,30 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">
           Skip to content
         </a>
-        <header className="sticky top-0 z-30 border-b border-border bg-bg/95 backdrop-blur-sm">
-          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-            <a href="/" className="font-display text-[1.375rem] leading-none" aria-label="DivD home">
+        <header className="sticky top-0 z-30 bg-bg/90 backdrop-blur-md">
+          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+            <a href="/" className="flex items-center gap-2 text-[1.25rem] font-extrabold tracking-tight" aria-label="DivD home">
+              <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-accent text-[0.95rem] text-[var(--on-accent)]">D</span>
               DivD
             </a>
-            <nav aria-label="Main" className="flex items-center gap-1 text-sm">
-              <a href="/#calculator" className="rounded-md px-3 py-2 text-muted transition-colors hover:text-text">Calculator</a>
-              <a href="/etf" className="rounded-md px-3 py-2 text-muted transition-colors hover:text-text">Funds</a>
+            <nav aria-label="Main" className="flex items-center gap-1 text-sm font-semibold">
+              <a href="/#calculator" className="hidden rounded-full px-3 py-2 text-muted transition-colors hover:text-text sm:block">Calculator</a>
+              <a href="/etf" className="rounded-full px-3 py-2 text-muted transition-colors hover:text-text">Funds</a>
+              <a href="/pricing" className="rounded-full px-3 py-2 text-muted transition-colors hover:text-text">Pricing</a>
               <ThemeToggle />
             </nav>
           </div>
         </header>
         <main id="main">{children}</main>
-        <footer className="mx-auto mt-20 max-w-6xl border-t border-border px-4 py-10 sm:px-6">
-          <p className="max-w-prose text-sm text-muted">
-            Projections are estimates based on the assumptions you choose. Past performance does not predict future
-            results. DivD is not investment, tax or legal advice.
-          </p>
+        <footer className="mx-auto mt-24 max-w-6xl px-4 pb-12 sm:px-6">
+          <div className="flex flex-col gap-6 border-t border-border pt-8 sm:flex-row sm:items-start sm:justify-between">
+            <p className="max-w-prose text-sm text-muted">
+              <strong className="font-semibold text-text">Not investment advice.</strong> Projections are estimates based on
+              the assumptions you choose. Past performance does not predict future results. DivD is for US investors and is
+              not investment, tax or legal advice.
+            </p>
+            <p className="text-sm text-muted">© {new Date().getFullYear()} DivD</p>
+          </div>
         </footer>
       </body>
     </html>

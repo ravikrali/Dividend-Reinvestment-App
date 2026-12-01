@@ -17,6 +17,7 @@ import { defaultPayout, FREQ_LABEL, FUNDS, PRICES_AS_OF, fundFrequency, historic
 import { pastSeries } from '@/lib/prices';
 import { money, moneyCompact, num, pct } from '@/lib/format';
 import { TaxTip } from './TaxTip';
+import { AdSlot } from './AdSlot';
 
 const COMPARE_COLORS = ['var(--chart-c1)', 'var(--chart-c2)', 'var(--chart-c3)'];
 const MAX_COMPARE = 3;
@@ -150,9 +151,9 @@ export function Calculator({ initialTicker = 'QDTE' }: { initialTicker?: string 
 
   return (
     <section id="calculator" className="mx-auto max-w-6xl px-4 sm:px-6">
-      <div className="grid gap-10 border-t border-border pt-10 lg:grid-cols-[320px_1fr] lg:gap-14">
+      <div className="grid gap-8 lg:grid-cols-[320px_1fr] lg:gap-10">
         {/* Inputs */}
-        <form className="space-y-7 lg:sticky lg:top-20 lg:self-start" onSubmit={(e) => e.preventDefault()}>
+        <form className="space-y-7 lg:sticky lg:top-24 lg:self-start" onSubmit={(e) => e.preventDefault()}>
           <Field label="Fund" htmlFor="fund">
             <select
               id="fund"
@@ -170,12 +171,12 @@ export function Calculator({ initialTicker = 'QDTE' }: { initialTicker?: string 
           </Field>
 
           <Field label="Starting amount" value={money(settings.investment)} htmlFor="amount">
-            <input id="amount" type="range" min={1000} max={250000} step={1000} value={settings.investment} onChange={(e) => set('investment', Number(e.target.value))} className="w-full" />
+            <Range id="amount" min={1000} max={250000} step={1000} value={settings.investment} onChange={(v) => set('investment', v)} />
             <Chips options={[5000, 10000, 25000, 100000]} value={settings.investment} label={(v) => moneyCompact(v)} onPick={(v) => set('investment', v)} />
           </Field>
 
           <Field label="Added each year" value={money(settings.annualContribution)} htmlFor="contrib">
-            <input id="contrib" type="range" min={0} max={50000} step={500} value={settings.annualContribution} onChange={(e) => set('annualContribution', Number(e.target.value))} className="w-full" />
+            <Range id="contrib" min={0} max={50000} step={500} value={settings.annualContribution} onChange={(v) => set('annualContribution', v)} />
             <Chips
               options={[0, 7000, 23500]}
               value={settings.annualContribution}
@@ -184,15 +185,15 @@ export function Calculator({ initialTicker = 'QDTE' }: { initialTicker?: string 
             />
           </Field>
 
-          <Field label="Years ahead" value={`${settings.years}`} htmlFor="years">
-            <input id="years" type="range" min={1} max={30} value={settings.years} onChange={(e) => set('years', Number(e.target.value))} className="w-full" />
+          <Field label="Years ahead" value={`${settings.years} ${settings.years === 1 ? 'year' : 'years'}`} htmlFor="years">
+            <Range id="years" min={1} max={30} step={1} value={settings.years} onChange={(v) => set('years', v)} />
           </Field>
 
           <fieldset className="space-y-7 border-t border-border pt-7">
             <legend className="sr-only">Assumptions</legend>
             <Field label={`Dividend per share, ${FREQ_LABEL[freq].toLowerCase()}`} htmlFor="payout">
               <div className="relative">
-                <span className="pointer-events-none absolute inset-y-0 left-3 grid place-items-center text-muted">$</span>
+                <span className="pointer-events-none absolute inset-y-0 left-3.5 grid place-items-center font-semibold text-muted">$</span>
                 <input
                   id="payout"
                   type="number"
@@ -200,7 +201,7 @@ export function Calculator({ initialTicker = 'QDTE' }: { initialTicker?: string 
                   step={0.001}
                   value={Number(payout.toFixed(4))}
                   onChange={(e) => setPayout(Math.max(0, Number(e.target.value)))}
-                  className="control w-full pl-7 tabular"
+                  className="control w-full pl-8"
                 />
               </div>
               <p className="mt-2 text-sm text-muted">
@@ -210,13 +211,14 @@ export function Calculator({ initialTicker = 'QDTE' }: { initialTicker?: string 
             </Field>
 
             <Field label="NAV factor per payout" value={navFactor.toFixed(4)} htmlFor="nav">
-              <input id="nav" type="range" min={0.95} max={1.02} step={0.0005} value={navFactor} onChange={(e) => setNavFactor(Number(e.target.value))} className="w-full" />
+              <Range id="nav" min={0.95} max={1.02} step={0.0005} value={navFactor} onChange={setNavFactor} />
+              <div className="mt-1 flex justify-between text-xs text-muted tabular"><span>0.95 erosion</span><span>1.00 steady</span><span>1.02</span></div>
               <p className={`mt-2 text-sm ${annualDrift < -0.0005 ? 'text-danger' : 'text-muted'}`}>
                 {Math.abs(annualDrift) < 0.0005
                   ? 'Price holds steady.'
                   : `Price ${annualDrift < 0 ? 'falls' : 'rises'} about ${pct(Math.abs(annualDrift), 0)} a year.`}
               </p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
+              <div className="mt-3 flex flex-wrap gap-2">
                 {historic !== null && (
                   <Chip active={navFactor === historic} onClick={() => setNavFactor(historic)}>
                     Trend since launch
@@ -247,9 +249,9 @@ export function Calculator({ initialTicker = 'QDTE' }: { initialTicker?: string 
                       max={60}
                       value={Math.round(settings.taxRate * 100)}
                       onChange={(e) => set('taxRate', Math.min(60, Math.max(0, Number(e.target.value))) / 100)}
-                      className="control w-20 pr-7 text-right text-text tabular"
+                      className="control w-24 pr-8 text-right"
                     />
-                    <span className="pointer-events-none absolute inset-y-0 right-3 grid place-items-center">%</span>
+                    <span className="pointer-events-none absolute inset-y-0 right-3.5 grid place-items-center font-semibold">%</span>
                   </span>
                 </label>
               )}
@@ -258,12 +260,13 @@ export function Calculator({ initialTicker = 'QDTE' }: { initialTicker?: string 
         </form>
 
         {/* Results */}
-        <div className="min-w-0">
-          <p className="font-display text-2xl leading-snug text-pretty sm:text-[1.75rem]">
+        <div className="min-w-0 space-y-6">
+          <div className="panel p-5 sm:p-8">
+          <p className="font-display text-[1.5rem] leading-[1.3] text-pretty sm:text-[1.875rem]">
             In {settings.years} {settings.years === 1 ? 'year' : 'years'}, {money(settings.investment)} in {fund.ticker}
             {settings.annualContribution > 0 && <> plus {money(settings.annualContribution)} a year</>} could be worth{' '}
             <span className="text-accent tabular">{money(s.drip.totalValue)}</span> if you reinvest, or{' '}
-            <span className="tabular">{money(s.noDrip.totalValue)}</span> if you take the cash.
+            <span className="box tabular">{money(s.noDrip.totalValue)}</span> if you take the cash.
           </p>
 
           <dl className="mt-6 grid grid-cols-2 gap-x-4 border-y border-border py-1 sm:grid-cols-4 sm:gap-x-0 sm:divide-x sm:divide-border">
@@ -283,10 +286,11 @@ export function Calculator({ initialTicker = 'QDTE' }: { initialTicker?: string 
                 ...compareResults.map((c, i) => ({ color: COMPARE_COLORS[i], label: c.fund.ticker })),
               ]}
             />
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-4">
               {hasPast && (
-                <label className="flex cursor-pointer items-center gap-2 text-sm text-muted select-none">
-                  <input type="checkbox" checked={showPast} onChange={(e) => setShowPast(e.target.checked)} className="h-4 w-4 accent-[var(--accent)]" />
+                <label className="switch">
+                  <input type="checkbox" checked={showPast} onChange={(e) => setShowPast(e.target.checked)} />
+                  <span className="track" aria-hidden />
                   Show past
                 </label>
               )}
@@ -295,13 +299,13 @@ export function Calculator({ initialTicker = 'QDTE' }: { initialTicker?: string 
           </div>
 
           {compare.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-1.5">
+            <div className="mt-3 flex flex-wrap gap-2">
               {compare.map((t, i) => (
                 <button
                   key={t}
                   type="button"
                   onClick={() => setCompare((c) => c.filter((x) => x !== t))}
-                  className="flex items-center gap-2 rounded-full border border-border px-3 py-1 text-sm transition-colors hover:border-text"
+                  className="chip flex items-center gap-2 border-border"
                   aria-label={`Remove ${t} from comparison`}
                 >
                   <span className="h-2 w-2 rounded-full" style={{ background: COMPARE_COLORS[i] }} />
@@ -317,7 +321,7 @@ export function Calculator({ initialTicker = 'QDTE' }: { initialTicker?: string 
               <ComposedChart data={chartData} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="dripFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--chart-drip)" stopOpacity={0.14} />
+                    <stop offset="0%" stopColor="var(--chart-drip)" stopOpacity={0.16} />
                     <stop offset="100%" stopColor="var(--chart-drip)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
@@ -325,7 +329,7 @@ export function Calculator({ initialTicker = 'QDTE' }: { initialTicker?: string 
                 <XAxis dataKey="date" ticks={yearTicks} tickFormatter={(d: string) => d.slice(0, 4)} minTickGap={24} stroke="var(--muted)" fontSize={12} tickLine={false} axisLine={false} />
                 <YAxis tickFormatter={(v: number) => moneyCompact(v)} stroke="var(--muted)" fontSize={12} tickLine={false} axisLine={false} width={56} />
                 <Tooltip
-                  contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, fontSize: 13, boxShadow: '0 4px 16px rgb(0 0 0 / 0.06)' }}
+                  contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 14, fontSize: 13, fontWeight: 600, boxShadow: 'var(--shadow)' }}
                   labelStyle={{ color: 'var(--muted)', marginBottom: 4 }}
                   formatter={(v, name) => [
                     money(Number(v)),
@@ -349,10 +353,13 @@ export function Calculator({ initialTicker = 'QDTE' }: { initialTicker?: string 
               : 'Past prices appear here once price history is loaded. '}
             Compared funds use their own payout and price trend since launch.
           </p>
+          </div>
 
-          <div className="mt-12">
-            <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <h3 className="font-display text-xl">How it compounds</h3>
+          <AdSlot slot="calculator-mid" />
+
+          <div className="panel p-5 sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className="text-xl">How it compounds</h3>
               <Segmented
                 size="sm"
                 value={bucket}
@@ -362,9 +369,9 @@ export function Calculator({ initialTicker = 'QDTE' }: { initialTicker?: string 
                 onChange={(v) => setBucket(v as Bucket)}
               />
             </div>
-            <div className="mt-4 max-h-[440px] overflow-auto border-y border-border">
+            <div className="mt-5 max-h-[440px] overflow-auto">
               <table className="w-full min-w-[560px] text-right text-sm tabular">
-                <thead className="sticky top-0 bg-bg text-muted">
+                <thead className="sticky top-0 bg-surface text-muted">
                   <tr className="border-b border-border">
                     <th scope="col" className="py-2.5 pr-4 text-left font-medium">{bucket === 'year' ? 'Year' : bucket === 'month' ? 'Month' : 'Week'}</th>
                     <th scope="col" className="px-4 py-2.5 font-medium">Price</th>
@@ -381,7 +388,7 @@ export function Calculator({ initialTicker = 'QDTE' }: { initialTicker?: string 
                       <td className="px-4 py-2.5">${r.price.toFixed(2)}</td>
                       <td className="px-4 py-2.5">{money(r.drip.dividends)}</td>
                       <td className="px-4 py-2.5">{num(r.drip.shares, 1)}</td>
-                      <td className="px-4 py-2.5 font-medium">{money(r.drip.totalValue)}</td>
+                      <td className="px-4 py-2.5 font-bold text-accent">{money(r.drip.totalValue)}</td>
                       <td className="py-2.5 pl-4 text-muted">{money(r.noDrip.totalValue)}</td>
                     </tr>
                   ))}
@@ -400,24 +407,35 @@ function Field({ label, value, htmlFor, children }: { label: string; value?: str
   return (
     <div>
       <div className="mb-2.5 flex items-baseline justify-between gap-2">
-        <label htmlFor={htmlFor} className="text-sm font-medium">
+        <label htmlFor={htmlFor} className="text-[0.9375rem] font-semibold">
           {label}
         </label>
-        {value && <output htmlFor={htmlFor} className="text-sm tabular text-muted">{value}</output>}
+        {value && <output htmlFor={htmlFor} className="text-[0.9375rem] font-bold tabular">{value}</output>}
       </div>
       {children}
     </div>
   );
 }
 
+function Range({ id, min, max, step, value, onChange }: { id: string; min: number; max: number; step: number; value: number; onChange: (v: number) => void }) {
+  const p = ((value - min) / (max - min)) * 100;
+  return (
+    <input
+      id={id}
+      type="range"
+      min={min}
+      max={max}
+      step={step}
+      value={value}
+      onChange={(e) => onChange(Number(e.target.value))}
+      style={{ '--p': Math.min(100, Math.max(0, p)).toFixed(2) } as React.CSSProperties}
+    />
+  );
+}
+
 function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={`rounded-full border px-3 py-1 text-sm transition-colors ${active ? 'border-text bg-text text-bg' : 'border-border text-muted hover:border-text hover:text-text'}`}
-    >
+    <button type="button" aria-pressed={active} onClick={onClick} className="chip">
       {children}
     </button>
   );
@@ -425,7 +443,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
 
 function Chips<T extends number>({ options, value, label, onPick }: { options: T[]; value: number; label: (v: T) => string; onPick: (v: T) => void }) {
   return (
-    <div className="mt-3 flex flex-wrap gap-1.5">
+    <div className="mt-3 flex flex-wrap gap-2">
       {options.map((o) => (
         <Chip key={o} active={value === o} onClick={() => onPick(o)}>
           {label(o)}
@@ -437,16 +455,9 @@ function Chips<T extends number>({ options, value, label, onPick }: { options: T
 
 function Segmented({ value, options, onChange, size = 'md' }: { value: string; options: { value: string; label: string }[]; onChange: (v: string) => void; size?: 'sm' | 'md' }) {
   return (
-    <div role="radiogroup" className={`inline-grid grid-flow-col auto-cols-fr rounded-lg border border-border p-0.5 ${size === 'md' ? 'w-full text-sm' : 'text-sm'}`}>
+    <div role="radiogroup" className={`seg ${size === 'md' ? 'w-full' : 'seg-sm bg-bg'}`}>
       {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          role="radio"
-          aria-checked={value === o.value}
-          onClick={() => onChange(o.value)}
-          className={`rounded-md px-3 transition-colors ${size === 'md' ? 'py-2' : 'py-1'} ${value === o.value ? 'bg-text text-bg' : 'text-muted hover:text-text'}`}
-        >
+        <button key={o.value} type="button" role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)}>
           {o.label}
         </button>
       ))}
@@ -457,20 +468,20 @@ function Segmented({ value, options, onChange, size = 'md' }: { value: string; o
 function Figure({ label, value }: { label: string; value: string }) {
   return (
     <div className="py-3 sm:px-4 sm:first:pl-0">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="mt-1 text-lg font-medium tabular">{value}</dd>
+      <dt className="text-sm font-medium text-muted">{label}</dt>
+      <dd className="mt-1 text-lg font-bold tabular">{value}</dd>
     </div>
   );
 }
 
 function Legend({ items }: { items: { color: string; label: string; dashed?: boolean }[] }) {
   return (
-    <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-muted">
+    <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm font-medium text-muted">
       {items.map((i) => (
         <li key={i.label} className="flex items-center gap-2">
           <span
             aria-hidden
-            className="inline-block h-[2px] w-4"
+            className="inline-block h-[3px] w-4 rounded-full"
             style={{ background: i.dashed ? `repeating-linear-gradient(90deg, ${i.color} 0 3px, transparent 3px 6px)` : i.color }}
           />
           {i.label}
@@ -486,7 +497,7 @@ function CompareAdd({ exclude, disabled, onAdd }: { exclude: string[]; disabled:
       value=""
       disabled={disabled}
       onChange={(e) => e.target.value && onAdd(e.target.value)}
-      className="control py-1.5 text-sm disabled:opacity-50"
+      className="control bg-bg py-2 text-sm disabled:opacity-50"
       aria-label="Add a fund to compare"
     >
       <option value="">{disabled ? 'Comparing 3 funds' : 'Compare with…'}</option>
