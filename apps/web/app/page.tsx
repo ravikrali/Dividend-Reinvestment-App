@@ -1,7 +1,9 @@
 import { Calculator } from '@/components/Calculator';
 import { FUNDS, PRICES_AS_OF } from '@/lib/funds';
+import { getViewer } from '@/lib/auth';
 
-export default function Home() {
+export default async function Home() {
+  const viewer = await getViewer();
   return (
     <>
       <section className="mx-auto max-w-6xl px-4 pt-12 pb-12 sm:px-6 sm:pt-20 sm:pb-16">
@@ -18,7 +20,7 @@ export default function Home() {
         </div>
         <p className="mt-6 text-sm text-muted">Fund data as of {PRICES_AS_OF}. Not investment advice.</p>
       </section>
-      <Calculator />
+      <Calculator showAds={viewer.plan !== 'pro'} />
     </>
   );
 }

@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Calculator } from '@/components/Calculator';
+import { ProLock } from '@/components/ProLock';
 import { RiskMeter } from '@/components/RiskBadge';
+import { getViewer } from '@/lib/auth';
 import { FREQ_LABEL, FUNDS, fundFrequency, getFund, PRICES_AS_OF } from '@/lib/funds';
 import { money, pct } from '@/lib/format';
 import { riskScore } from '@/lib/risk';
@@ -18,7 +20,8 @@ export async function generateMetadata({ params }: { params: Promise<{ ticker: s
 export default async function EtfPage({ params }: { params: Promise<{ ticker: string }> }) {
   const f = getFund((await params).ticker);
   if (!f) notFound();
-  const risk = riskScore(f);
+  const viewer = await getViewer();
+  const risk = viewer.plan === 'pro' ? riskScore(f) : null;
   const facts: [string, string][] = [
     ['Pays', FREQ_LABEL[fundFrequency(f)]],
     ['Price', `$${f.price?.toFixed(2)}`],
@@ -51,25 +54,36 @@ export default async function EtfPage({ params }: { params: Promise<{ ticker: st
           <section aria-labelledby="risk-h" className="panel p-6 sm:p-8">
             <div className="flex items-baseline justify-between gap-3">
               <h2 id="risk-h" className="text-lg">Risk score</h2>
-              <span className="text-sm font-semibold text-muted">{risk.band}</span>
+              {risk && <span className="text-sm font-semibold text-muted">{risk.band}</span>}
             </div>
-            <div className="mt-3 text-lg">
-              <RiskMeter risk={risk} />
-            </div>
-            <dl className="mt-5 space-y-2 text-sm">
-              {risk.factors.map((x) => (
-                <div key={x.key} className="flex items-baseline justify-between gap-3">
-                  <dt className="text-muted">{x.label}</dt>
-                  <dd className="font-semibold tabular">{x.value}</dd>
+            {risk ? (
+              <>
+                <div className="mt-3 text-lg">
+                  <RiskMeter risk={risk} />
                 </div>
-              ))}
-            </dl>
+                <dl className="mt-5 space-y-2 text-sm">
+                  {risk.factors.map((x) => (
+                    <div key={x.key} className="flex items-baseline justify-between gap-3">
+                      <dt className="text-muted">{x.label}</dt>
+                      <dd className="font-semibold tabular">{x.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
+            ) : (
+              <div className="mt-4">
+                <p className="mb-4 text-sm text-muted">
+                  A 1 to 10 score from price change since launch, deepest fall, price swings, yield, fund size and track record.
+                </p>
+                <ProLock what="The risk score" signedIn={!!viewer.user} />
+              </div>
+            )}
             <p className="mt-4 text-xs text-muted">1 is calmer, 10 is wilder, compared across income funds. Not a rating or a recommendation.</p>
           </section>
         </div>
         <p className="mt-4 text-sm text-muted">Data as of {PRICES_AS_OF}. {f.yieldBasis}.</p>
       </section>
-      <Calculator initialTicker={f.ticker} />
+      <Calculator initialTicker={f.ticker} showAds={viewer.plan !== 'pro'} />
     </>
   );
 }

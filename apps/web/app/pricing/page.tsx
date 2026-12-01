@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
+import { UpgradeButton } from '@/components/PlanActions';
+import { getViewer } from '@/lib/auth';
 
 export const metadata: Metadata = { title: 'Pricing' };
 
-// Prices are placeholders until Stripe is connected (see project decisions).
+// Prices are placeholders (see project decisions). Stripe finds them by lookup key; see lib/auth-config.ts.
 const TIERS = [
   {
     name: 'Free',
@@ -16,29 +18,32 @@ const TIERS = [
     price: '$0',
     note: 'Free sign-in',
     features: ['Everything in Free', 'Save 1 portfolio', 'Fewer ads'],
-    cta: { label: 'Coming soon', href: null, kind: 'btn-secondary' },
+    cta: { label: 'Create a free account', href: '/sign-in?next=/portfolios', kind: 'btn-secondary' },
   },
   {
     name: 'Pro',
     price: '$7.99',
     note: 'a month, or $69 a year',
-    features: ['Everything in Account', 'Up to 10 portfolios', 'Risk score breakdowns', 'Email exit alerts', 'Analyst and sentiment notes', 'No ads'],
-    cta: { label: 'Coming soon', href: null, kind: 'btn-primary' },
+    features: ['Everything in Account', 'Up to 10 portfolios', 'Risk scores for every fund', 'Email exit alerts (soon)', 'Analyst and sentiment notes (soon)', 'No ads'],
+    cta: { label: 'Go Pro', href: null, kind: 'btn-primary' },
     featured: true,
   },
 ] as const;
 
-export default function Pricing() {
+export default async function Pricing() {
+  const viewer = await getViewer();
+  const signedIn = !!viewer.user;
   return (
     <section className="mx-auto max-w-6xl px-4 pt-12 pb-14 sm:px-6 sm:pt-16">
       <h1 className="text-[2.25rem] leading-tight sm:text-[2.75rem]">
         Start free. Go <span className="box">Pro</span> when you hold more than one fund.
       </h1>
-      <p className="mt-4 max-w-[60ch] text-muted">Accounts and payments are being built. Prices may change before launch.</p>
+      <p className="mt-4 max-w-[60ch] text-muted">Cancel any time from your account. Payments are handled by Stripe. Prices may change before launch.</p>
       <div className="mt-10 grid gap-6 md:grid-cols-3">
         {TIERS.map((t) => (
           <article
             key={t.name}
+            id={t.name.toLowerCase()}
             className={`panel flex flex-col p-6 sm:p-8 ${'featured' in t && t.featured ? 'ring-2 ring-accent' : ''}`}
           >
             <h2 className="text-lg">{t.name}</h2>
@@ -55,11 +60,17 @@ export default function Pricing() {
               ))}
             </ul>
             <div className="mt-7">
-              {t.cta.href ? (
+              {t.name === 'Pro' ? (
+                viewer.plan === 'pro' ? (
+                  <a href="/account" className="btn btn-secondary w-full">You’re on Pro</a>
+                ) : (
+                  <UpgradeButton signedIn={signedIn} />
+                )
+              ) : t.name === 'Account' && signedIn ? (
+                <a href="/portfolios" className="btn btn-secondary w-full">Open your portfolios</a>
+              ) : t.cta.href ? (
                 <a href={t.cta.href} className={`btn ${t.cta.kind} w-full`}>{t.cta.label}</a>
-              ) : (
-                <button type="button" disabled className={`btn ${t.cta.kind} w-full`}>{t.cta.label}</button>
-              )}
+              ) : null}
             </div>
           </article>
         ))}

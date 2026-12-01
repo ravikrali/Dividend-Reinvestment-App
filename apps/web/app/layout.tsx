@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import '@fontsource-variable/manrope';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { UserMenu } from '@/components/UserMenu';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <a href="/etf" className="rounded-full px-3 py-2 text-muted transition-colors hover:text-text">Funds</a>
               <a href="/pricing" className="rounded-full px-3 py-2 text-muted transition-colors hover:text-text">Pricing</a>
               <ThemeToggle />
+              <UserMenu />
             </nav>
           </div>
         </header>

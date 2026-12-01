@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 export function middleware(req: NextRequest) {
   const host = req.headers.get('host') ?? '';
   const { pathname } = req.nextUrl;
-  if (host.startsWith('admin.') && !pathname.startsWith('/admin') && !pathname.startsWith('/_next')) {
+  if (host.startsWith('admin.') && !pathname.startsWith('/admin') && !pathname.startsWith('/_next') && !pathname.startsWith('/api/')) {
     const url = req.nextUrl.clone();
     url.pathname = `/admin${pathname === '/' ? '' : pathname}`;
     return NextResponse.rewrite(url);

@@ -18,6 +18,7 @@ import { pastSeries } from '@/lib/prices';
 import { money, moneyCompact, num, pct } from '@/lib/format';
 import { TaxTip } from './TaxTip';
 import { AdSlot } from './AdSlot';
+import { SaveToPortfolio } from './SaveToPortfolio';
 
 const COMPARE_COLORS = ['var(--chart-c1)', 'var(--chart-c2)', 'var(--chart-c3)'];
 const MAX_COMPARE = 3;
@@ -47,7 +48,7 @@ function run(fund: Fund, s: Settings, navFactor: number, payout: number, startDa
 
 type Point = Record<string, number | string | null>;
 
-export function Calculator({ initialTicker = 'QDTE' }: { initialTicker?: string }) {
+export function Calculator({ initialTicker = 'QDTE', showAds = true }: { initialTicker?: string; showAds?: boolean }) {
   const [ticker, setTicker] = useState(initialTicker);
   const fund = FUNDS.find((f) => f.ticker === ticker) ?? FUNDS[0];
   const freq = fundFrequency(fund);
@@ -276,6 +277,8 @@ export function Calculator({ initialTicker = 'QDTE' }: { initialTicker?: string 
             <Figure label="Monthly income at the end" value={money(s.finalAnnualIncomeDrip / 12)} />
           </dl>
 
+          <SaveToPortfolio ticker={fund.ticker} amount={settings.investment} />
+
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
             <Legend
               items={[
@@ -355,7 +358,7 @@ export function Calculator({ initialTicker = 'QDTE' }: { initialTicker?: string 
           </p>
           </div>
 
-          <AdSlot slot="calculator-mid" />
+          <AdSlot slot="calculator-mid" hidden={!showAds} />
 
           <div className="panel p-5 sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -403,7 +406,7 @@ export function Calculator({ initialTicker = 'QDTE' }: { initialTicker?: string 
   );
 }
 
-function Field({ label, value, htmlFor, children }: { label: string; value?: string; htmlFor?: string; children: React.ReactNode }) {
+export function Field({ label, value, htmlFor, children }: { label: string; value?: string; htmlFor?: string; children: React.ReactNode }) {
   return (
     <div>
       <div className="mb-2.5 flex items-baseline justify-between gap-2">
@@ -417,7 +420,7 @@ function Field({ label, value, htmlFor, children }: { label: string; value?: str
   );
 }
 
-function Range({ id, min, max, step, value, onChange }: { id: string; min: number; max: number; step: number; value: number; onChange: (v: number) => void }) {
+export function Range({ id, min, max, step, value, onChange }: { id: string; min: number; max: number; step: number; value: number; onChange: (v: number) => void }) {
   const p = ((value - min) / (max - min)) * 100;
   return (
     <input
@@ -465,7 +468,7 @@ function Segmented({ value, options, onChange, size = 'md' }: { value: string; o
   );
 }
 
-function Figure({ label, value }: { label: string; value: string }) {
+export function Figure({ label, value }: { label: string; value: string }) {
   return (
     <div className="py-3 sm:px-4 sm:first:pl-0">
       <dt className="text-sm font-medium text-muted">{label}</dt>
