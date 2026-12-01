@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { AdSlot } from '@/components/AdSlot';
+import { ProLock } from '@/components/ProLock';
+import { getViewer } from '@/lib/auth';
 import { RiskMeter } from '@/components/RiskBadge';
 import { FREQ_LABEL, FUNDS, fundFrequency, PRICES_AS_OF } from '@/lib/funds';
 import { pct } from '@/lib/format';
@@ -7,8 +9,10 @@ import { riskScore } from '@/lib/risk';
 
 export const metadata: Metadata = { title: 'High-yield weekly dividend funds' };
 
-export default function EtfList() {
-  const rows = FUNDS.map((f) => ({ f, risk: riskScore(f) }));
+export default async function EtfList() {
+  const viewer = await getViewer();
+  const pro = viewer.plan === 'pro';
+  const rows = FUNDS.map((f) => ({ f, risk: pro ? riskScore(f) : null }));
   return (
     <section className="mx-auto max-w-6xl px-4 pt-12 pb-14 sm:px-6 sm:pt-16">
       <h1 className="text-[2.25rem] leading-tight sm:text-[2.75rem]">
@@ -47,7 +51,7 @@ export default function EtfList() {
                 </td>
                 <td className="px-4 py-3">{f.totalReturnAnnualized !== null ? pct(f.totalReturnAnnualized) : '–'}</td>
                 <td className="py-3 pr-3 pl-4 text-left">
-                  <RiskMeter risk={risk} size="sm" />
+                  {risk ? <RiskMeter risk={risk} size="sm" /> : <ProLock what="Risk score" signedIn={!!viewer.user} compact />}
                 </td>
               </tr>
             ))}
@@ -56,9 +60,9 @@ export default function EtfList() {
       </div>
       <p className="mt-4 max-w-[70ch] text-sm text-muted">
         Risk score blends price change since launch, the deepest fall from a high, weekly price swings, yield, fund size
-        and track record. Open a fund to see its inputs.
+        and track record. {pro ? 'Open a fund to see its inputs.' : 'Risk scores are part of Pro.'}
       </p>
-      <AdSlot slot="fund-list" className="mt-10" />
+      <AdSlot slot="fund-list" className="mt-10" hidden={!!viewer.user} />
     </section>
   );
 }

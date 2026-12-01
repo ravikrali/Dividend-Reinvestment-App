@@ -1,0 +1,11 @@
+# Copy to .dev.vars for local dev (never commit .dev.vars).
+BETTER_AUTH_URL=http://localhost:3000
+BETTER_AUTH_SECRET=replace-with-32+-random-characters
+# Leave RESEND_API_KEY empty locally: sign-in links are printed to the dev server log.
+RESEND_API_KEY=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+# Stripe test mode keys. Webhook secret comes from `stripe listen --forward-to localhost:3000/api/auth/stripe/webhook`.
+STRIPE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=
+SUPERADMIN_EMAILS=you@example.com

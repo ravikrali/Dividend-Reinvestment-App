@@ -1,7 +1,7 @@
 /**
  * Reserved ad space. Renders a quiet, labelled placeholder with a fixed height
  * so pages do not shift when AdSense (or a sponsored post) fills it later.
- * Signed-in and paid tiers will pass `hidden` once auth lands.
+ * Pages pass `hidden`: signed-in users see fewer slots, Pro sees none.
  */
 export function AdSlot({ slot, hidden = false, className = '' }: { slot: string; hidden?: boolean; className?: string }) {
   if (hidden) return null;
